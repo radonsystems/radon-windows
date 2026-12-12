@@ -2,7 +2,7 @@
 ; You can use, redistribute, and/or modify this source code under
 ; the terms of the GPL-3.0 license that can be found in the LICENSE file.
 ;
-; NSIS installer script for Helium browser.
+; NSIS installer script for Radon browser (based on Helium).
 ; Wraps setup.exe + helium.7z with a GUI.
 ;
 ; Required defines (passed via makensis -D):
@@ -22,10 +22,10 @@
 !include "FileFunc.nsh"
 
 ; --- Product Information ---
-!define PRODUCT_NAME "Helium"
-!define PRODUCT_PUBLISHER "imput"
-!define PRODUCT_COMPANY_PATH "imput"
-!define PRODUCT_GUID "{FB68A146-637A-48C2-A0C4-1565DE45FEBD}"
+!define PRODUCT_NAME "Radon"
+!define PRODUCT_PUBLISHER "The Radon Authors"
+!define PRODUCT_COMPANY_PATH "radon"
+!define PRODUCT_GUID "{FF3F7353-1547-4FBA-A889-EF9D45EAB782}"
 
 ; --- Installer Configuration ---
 Name "${PRODUCT_NAME} ${VERSION}"
@@ -81,7 +81,7 @@ VIAddVersionKey "ProductName" "${PRODUCT_NAME}"
 VIAddVersionKey "CompanyName" "${PRODUCT_PUBLISHER}"
 VIAddVersionKey "FileDescription" "${PRODUCT_NAME} Installer"
 VIAddVersionKey "FileVersion" "${VERSION}"
-VIAddVersionKey "LegalCopyright" "Copyright The Helium Authors"
+VIAddVersionKey "LegalCopyright" "Copyright The Radon Authors"
 
 ; =============================================================================
 ; Custom Install Type Page

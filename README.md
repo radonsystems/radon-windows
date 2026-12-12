@@ -1,6 +1,9 @@
-# helium-windows
+# radon-windows
 
-Windows packaging for [Helium](https://github.com/imputnet/helium).
+Windows packaging for Radon, a fork of [Helium](https://github.com/imputnet/helium)
+(and of [helium-windows](https://github.com/imputnet/helium-windows)).
+The `helium-chromium` submodule still points at upstream Helium until the Radon
+patch-set repository is published; repoint `.gitmodules` at it then.
 
 ## Credits
 
