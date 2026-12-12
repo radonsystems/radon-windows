@@ -32,7 +32,7 @@ licensed under their [BSD 3-Clause license](LICENSE.ungoogled_chromium)).
 On Windows 11, run this in an elevated PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/imputnet/helium-windows/main/devutils/setup.ps1 | iex
+irm https://raw.githubusercontent.com/radonsystems/radon-windows/main/devutils/setup.ps1 | iex
 ```
 
 It installs Git, clones helium-windows onto a [Dev Drive](https://learn.microsoft.com/en-us/windows/dev-drive/),
@@ -44,7 +44,7 @@ Drive gets a new clone on one, since builds are much faster there. See `Get-Help
 for options such as `-SkipDevDrive`, which you can pass like this:
 
 ```powershell
-iex "& {$(irm https://raw.githubusercontent.com/imputnet/helium-windows/main/devutils/setup.ps1)} -SkipDevDrive"
+iex "& {$(irm https://raw.githubusercontent.com/radonsystems/radon-windows/main/devutils/setup.ps1)} -SkipDevDrive"
 ```
 
 ### Building a release
