@@ -6,6 +6,12 @@ on:
         required: false
         description: 'Runner image name'
         default: 'windows-2025'
+      arch:
+        required: false
+        type: choice
+        description: 'Architecture to build (arm64 needs a much longer clone-based build; "both" is required for releases)'
+        options: [x86_64, arm64, both]
+        default: 'x86_64'
       do-release:
         required: false
         type: boolean
@@ -20,7 +26,7 @@ jobs:
     name: Build ${{ matrix.arch }}
     strategy:
       matrix:
-        arch: [x86_64, arm64]
+        arch: ${{ fromJSON(inputs.arch == 'both' && '["x86_64","arm64"]' || format('["{0}"]', inputs.arch || 'x86_64')) }}
       fail-fast: false
     uses: ./.github/workflows/build-steps.yml
     secrets:

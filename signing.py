@@ -60,7 +60,7 @@ def sign(files, description, args, metadata):
         run(args.signtool, 'sign', '/fd', 'SHA256',
             '/tr', 'http://timestamp.acs.microsoft.com', '/td', 'SHA256',
             '/dlib', args.dlib, '/dmdf', metadata, '/d', description,
-            '/du', 'https://github.com/imputnet/helium-windows',
+            '/du', 'https://github.com/radonsystems/radon-windows',
             *files[start:start + 32])
 
     verify_signatures(files, args.signtool)
@@ -72,14 +72,15 @@ def sign_staged_binaries(work, args, metadata):
     files = pe_files(work / 'portable') + pe_files(work / 'payload') + [work / 'setup.exe']
 
     for file in files:
-        description = ('Helium Update Helper'
-                       if file.name.lower() == 'helium_update_helper.exe' else 'Helium')
+        description = ('Radon Update Helper'
+                       if file.name.lower() == 'helium_update_helper.exe' else 'Radon')
         groups.setdefault((description, release.digest(file)), []).append(file)
 
-    if {description for description, _ in groups} != {'Helium', 'Helium Update Helper'}:
-        raise ValueError('Expected browser and updater helper signing inputs')
+    # The update helper only exists in builds with the updater (winsparkle) enabled.
+    if 'Radon' not in {description for description, _ in groups}:
+        raise ValueError('Expected browser signing inputs')
 
-    for description in ('Helium', 'Helium Update Helper'):
+    for description in ('Radon', 'Radon Update Helper'):
         originals = [paths[0] for (label, _), paths in groups.items() if label == description]
         sign(originals, description, args, metadata)
 
@@ -107,8 +108,10 @@ def vmp_sign_staged_binaries(work):
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build-outputs', type=Path, default=OUT_DIR)
-    parser.add_argument('--dlib', type=Path, required=True,
-                        help="Path to the x64 Azure.CodeSigning.Dlib.dll")
+    parser.add_argument('--unsigned', action='store_true',
+                        help='Skip all code signing and produce unsigned packages')
+    parser.add_argument('--dlib', type=Path,
+                        help="Path to the x64 Azure.CodeSigning.Dlib.dll (required unless --unsigned)")
     parser.add_argument('--signtool', type=Path, help='Path to x64 signtool.exe')
     parser.add_argument('--arch', choices=('x64', 'arm64'))
     parser.add_argument('--seven-zip', type=Path,
@@ -117,8 +120,14 @@ def parse_args():
     args = parser.parse_args()
     args.build_outputs = args.build_outputs.resolve()
     args.seven_zip = args.seven_zip.resolve()
-    args.dlib = args.dlib.resolve()
 
+    if args.unsigned:
+        return args
+
+    if not args.dlib:
+        parser.error('--dlib is required unless --unsigned is given')
+
+    args.dlib = args.dlib.resolve()
     if not args.dlib.is_file():
         parser.error(f'Signing plugin not found: {args.dlib}')
 
@@ -157,9 +166,12 @@ def write_signing_metadata(work):
 def main():
     args = parse_args()
     work = release.stage_build(args.build_outputs, args.seven_zip, args.arch)
-    metadata = write_signing_metadata(work)
-    sign_staged_binaries(work, args, metadata)
-    vmp_sign_staged_binaries(work)
+    if args.unsigned:
+        print('UNSIGNED build: skipping Authenticode and Widevine VMP signing')
+    else:
+        metadata = write_signing_metadata(work)
+        sign_staged_binaries(work, args, metadata)
+        vmp_sign_staged_binaries(work)
 
     # Snapshot the signed inputs before packaging so verification can detect changes.
     expected = {'payload': release.inventory(work / 'payload'),
@@ -169,7 +181,8 @@ def main():
     nsis, mini, portable = release.build_packages(work, args.build_outputs, args.seven_zip)
     release.verify_packages(work, args.seven_zip, nsis, mini, portable, expected)
 
-    sign([nsis, mini], 'Helium Installer', args, metadata)
+    if not args.unsigned:
+        sign([nsis, mini], 'Radon Installer', args, metadata)
     emit('artifacts', work / 'artifacts')
 
 
